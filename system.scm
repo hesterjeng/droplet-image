@@ -8,7 +8,7 @@
 
 (use-modules (gnu))
 
-(use-service-modules networking ssh web base shepherd)
+(use-service-modules networking ssh web base)
 (use-package-modules ssh)
 
 ;; Rolling `longleaf` package, built from the current HEAD of
@@ -181,32 +181,14 @@
               ;; (nginx-configuration (server-blocks ...)) when ready.
               (service nginx-service-type)
 
-              ;; The longleaf HTTP daemon (`longleaf serve`). It binds to
-              ;; 127.0.0.1:8080 by design (see bin/serve.ml), so it is NOT
-              ;; exposed in the firewall -- reach it via nginx reverse proxy
-              ;; or an SSH tunnel. Runs as the `john' user; logs to
-              ;; /var/log/longleaf.log; restarted automatically on each deploy
-              ;; that changes the binary.
-              (simple-service 'longleaf shepherd-root-service-type
-               (list (shepherd-service
-                      (provision '(longleaf))
-                      (documentation "Longleaf HTTP daemon (serve).")
-                      (requirement '(networking user-processes))
-                      (start #~(make-forkexec-constructor
-                                (list #$(file-append longleaf
-                                                     "/bin/longleaf")
-                                      "serve" "--port" "8080"
-                                      "--static-dir"
-                                      #$(file-append longleaf
-                                         "/share/longleaf/html-ui"))
-                                #:user "john"
-                                #:group "users"
-                                #:directory "/home/john"
-                                #:environment-variables
-                                (list "LONGLEAF_PORT=8080"
-                                      "HOME=/home/john")
-                                #:log-file "/var/log/longleaf.log"))
-                      (stop #~(make-kill-destructor)))))
+              ;; No longleaf daemon service: longleaf is run MANUALLY over SSH
+              ;; (tmux for session survival), e.g.
+              ;;   longleaf serve 2>&1 | tee "logs/longleaf_$(date +%F_%T).log"
+              ;; with config (keys, port) supplied by a project .envrc + direnv.
+              ;; The longleaf binary is still installed system-wide (see the
+              ;; packages list above), so it is on PATH after deploy. Reach a
+              ;; manually-started daemon via the nginx reverse proxy or an SSH
+              ;; tunnel (it binds 127.0.0.1, so it is not firewall-exposed).
 
               ;; NTP time sync.
               (service ntp-service-type)
