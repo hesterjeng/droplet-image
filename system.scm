@@ -142,6 +142,13 @@
               ;; current HEAD of ~/Projects/longleaf (see longleaf-package.scm).
               longleaf
 
+              ;; massive-relay -- WebSocket relay that shares a single Polygon/
+              ;; Massive upstream connection across local strategies. Unlike
+              ;; longleaf, it is a "done", pinned package from the longleaf
+              ;; channel (gnu/packages/longleaf.scm), not a rolling local build.
+              ;; It reads the system CA bundle at runtime (nss-certs, below).
+              (specification->package "massive-relay")
+
               ;; Compression
               (specification->package "gzip")
               (specification->package "unzip")
@@ -155,7 +162,14 @@
               (specification->package "parted")
 
               ;; System
-              (specification->package "glibc-locales"))
+              (specification->package "glibc-locales")
+
+              ;; System CA certificates. Provides
+              ;; /etc/ssl/certs/ca-certificates.crt, which massive-relay reads
+              ;; directly to build its TLS trust store for the upstream
+              ;; Polygon/Massive connection (lib/https.ml). Without this, the
+              ;; relay's TLS handshake fails with no system CAs found.
+              (specification->package "nss-certs"))
              %base-packages))
 
     ;; Services.
