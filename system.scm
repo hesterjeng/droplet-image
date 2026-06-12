@@ -18,7 +18,7 @@
 
 (define droplet-os
   (operating-system
-    (host-name "guix-droplet")
+    (host-name "guix-droplet-live")
     (timezone "Etc/UTC")
     (locale "en_US.utf8")
 
@@ -154,12 +154,17 @@
               (specification->package "unzip")
               (specification->package "bzip2")
 
-              ;; Python (for scripting / finance tools from longleaf)
+              ;; Python (for scripting / finance tools from longleaf).
+              ;; Just `python` (provides python3); python-wrapper is omitted --
+              ;; it only adds a bare `python` -> python3 symlink and currently
+              ;; propagates an older python that conflicts with this one.
               (specification->package "python")
-              (specification->package "python-wrapper")
 
-              ;; Disk management
+              ;; Disk management. cloud-utils provides growpart, used to
+              ;; grow /dev/vda1 to fill the full disk after provisioning a
+              ;; larger droplet:  sudo growpart /dev/vda 1 && resize2fs /dev/vda1
               (specification->package "parted")
+              (specification->package "cloud-utils")
 
               ;; System
               (specification->package "glibc-locales")
