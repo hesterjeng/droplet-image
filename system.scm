@@ -183,6 +183,16 @@
               ;; DHCP -- DO assigns addresses this way.
               (service dhcpcd-service-type)
 
+              ;; direnv shell hook. Without `guix home` there is no per-user
+              ;; bashrc management, but Guix's default ~/.bashrc sources every
+              ;; /etc/bashrc.d/*.sh in interactive shells. etc-bashrc-d-service
+              ;; is already part of %base-services, so extend it to drop in a
+              ;; direnv.sh. The `direnv` binary is in the system profile
+              ;; (packages list above) and thus on PATH when this is sourced.
+              (simple-service 'direnv-bashrc-d etc-bashrc-d-service-type
+                              (list (plain-file "direnv.sh"
+                                     "eval \"$(direnv hook bash)\"\n")))
+
               ;; SSH with key-only auth. Your ed25519 public key is baked
               ;; into the image at build time.
               (service openssh-service-type
