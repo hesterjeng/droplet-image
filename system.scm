@@ -18,7 +18,7 @@
 
 (define droplet-os
   (operating-system
-    (host-name "guix-droplet-live")
+    (host-name "guix-chia")
     (timezone "Etc/UTC")
     (locale "en_US.utf8")
 
