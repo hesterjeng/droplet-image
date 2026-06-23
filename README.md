@@ -1,0 +1,1 @@
+This is a Guix System image that allows for automated and easy deployment of VPS images across an arbitrary number of controlled servers as long as the IP is available.  Using daemons, arbitrary programs can be started, which is useful for any number of purposes, primarily server deployment for websites or other services.
